@@ -78,6 +78,8 @@ export async function logout(): Promise<void> {
       method: "POST",
       headers: authHeaders(),
     });
+  } catch {
+    // Clear local session even if the API is unreachable
   } finally {
     setStoredToken(null);
   }

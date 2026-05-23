@@ -15,7 +15,13 @@ class EnsureUserRole
     {
         $user = $request->user();
 
-        if (! $user || ! in_array($user->role, $roles, true)) {
+        $allowed = collect($roles)
+            ->flatMap(fn (string $role) => array_map('trim', explode(',', $role)))
+            ->filter()
+            ->values()
+            ->all();
+
+        if (! $user || ! in_array($user->role, $allowed, true)) {
             return response()->json([
                 'message' => 'You do not have permission to access this resource.',
             ], 403);

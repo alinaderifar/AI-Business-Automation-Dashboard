@@ -121,6 +121,25 @@ backend/     Laravel API + mock/demo endpoints
 frontend/    Next.js dashboard (primary demo surface)
 ```
 
+## Testing
+
+### Backend (PHPUnit)
+
+```bash
+cd backend
+php artisan test
+```
+
+Uses in-memory SQLite, seeded demo data, and faked HTTP for OpenAI.
+
+### Frontend (Vitest)
+
+```bash
+cd frontend
+npm test
+npm run test:coverage   # optional coverage report
+```
+
 ## License
 
 Portfolio / demo project.
