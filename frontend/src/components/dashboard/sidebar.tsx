@@ -12,8 +12,11 @@ import {
   Users,
   Workflow,
 } from "lucide-react";
+import { useRole } from "@/contexts/role-context";
+import { RoleSwitcher } from "@/components/dashboard/role-switcher";
+import { filterNavByRole } from "@/lib/roles";
+import { conversations, navItems } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
-import { navItems } from "@/lib/mock-data";
 
 const icons: Record<string, React.ComponentType<{ className?: string }>> = {
   LayoutDashboard,
@@ -27,6 +30,9 @@ const icons: Record<string, React.ComponentType<{ className?: string }>> = {
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { role } = useRole();
+  const items = filterNavByRole(navItems, role);
+  const unreadCount = conversations.filter((c) => c.unread).length;
 
   return (
     <aside className="flex h-full w-60 flex-col border-r border-zinc-800/80 bg-zinc-950">
@@ -40,12 +46,14 @@ export function Sidebar() {
         </div>
       </div>
 
-      <nav className="flex-1 space-y-0.5 p-3">
-        {navItems.map((item) => {
+      <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
+        {items.map((item) => {
           const Icon = icons[item.icon] ?? LayoutDashboard;
           const active =
             pathname === item.href ||
             (item.href !== "/dashboard" && pathname.startsWith(item.href));
+          const badge =
+            item.href === "/dashboard/inbox" ? unreadCount : ("badge" in item ? item.badge : null);
 
           return (
             <Link
@@ -60,9 +68,9 @@ export function Sidebar() {
             >
               <Icon className={cn("h-4 w-4 shrink-0", active && "text-violet-400")} />
               <span className="flex-1">{item.label}</span>
-              {"badge" in item && item.badge ? (
+              {badge ? (
                 <span className="rounded-full bg-violet-600 px-1.5 py-0.5 text-[10px] font-medium text-white">
-                  {item.badge}
+                  {badge}
                 </span>
               ) : null}
             </Link>
@@ -71,10 +79,7 @@ export function Sidebar() {
       </nav>
 
       <div className="border-t border-zinc-800/80 p-3">
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-3">
-          <p className="text-xs font-medium text-zinc-300">Role: Admin</p>
-          <p className="mt-1 text-[10px] text-zinc-500">Full access · AI + workflows</p>
-        </div>
+        <RoleSwitcher />
       </div>
     </aside>
   );

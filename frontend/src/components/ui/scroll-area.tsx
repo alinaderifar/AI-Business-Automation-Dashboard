@@ -7,7 +7,10 @@ function ScrollArea({
   ...props
 }: React.ComponentProps<typeof ScrollAreaPrimitive.Root>) {
   return (
-    <ScrollAreaPrimitive.Root className={cn("relative overflow-hidden", className)} {...props}>
+    <ScrollAreaPrimitive.Root
+      className={cn("relative overflow-hidden", className)}
+      {...props}
+    >
       <ScrollAreaPrimitive.Viewport className="h-full w-full rounded-[inherit]">
         {children}
       </ScrollAreaPrimitive.Viewport>
@@ -27,9 +30,11 @@ function ScrollBar({
       orientation={orientation}
       className={cn(
         "flex touch-none select-none transition-colors",
-        orientation === "vertical" && "h-full w-2 border-l border-l-transparent p-px",
-        orientation === "horizontal" && "h-2 flex-col border-t border-t-transparent p-px",
-        className
+        orientation === "vertical" &&
+          "h-full w-2 border-l border-l-transparent p-px",
+        orientation === "horizontal" &&
+          "h-2 flex-col border-t border-t-transparent p-px",
+        className,
       )}
       {...props}
     >

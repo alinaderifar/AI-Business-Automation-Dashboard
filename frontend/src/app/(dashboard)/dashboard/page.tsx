@@ -17,20 +17,31 @@ import {
 import { ArrowUpRight, Bot, Clock, MessageSquare, Target } from "lucide-react";
 import { Header } from "@/components/dashboard/header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useOverview } from "@/hooks/use-dashboard-data";
 import { leadVolume, sentimentData, stats, telegramAlerts } from "@/lib/mock-data";
 
 const statIcons = [MessageSquare, Bot, Clock, Target];
+const initialOverview = {
+  stats,
+  lead_volume: leadVolume,
+  sentiment: sentimentData,
+};
 
 export default function DashboardOverviewPage() {
+  const { data, loading, source } = useOverview(initialOverview);
+  const { stats: liveStats, lead_volume, sentiment } = data;
+
   return (
     <>
       <Header
         title="Overview"
         description="Real-time customer operations at a glance"
+        dataSource={source}
+        loading={loading}
       />
       <div className="flex-1 overflow-y-auto p-6">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {stats.map((stat, i) => {
+          {liveStats.map((stat, i) => {
             const Icon = statIcons[i];
             return (
               <Card key={stat.label}>
@@ -63,9 +74,9 @@ export default function DashboardOverviewPage() {
               <CardDescription>Inquiries vs qualified leads this week</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="h-[260px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={leadVolume}>
+              <div className="h-[260px] min-h-[260px] w-full min-w-0">
+                <ResponsiveContainer width="100%" height="100%" minHeight={260}>
+                  <BarChart data={lead_volume}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
                     <XAxis dataKey="day" stroke="#71717a" fontSize={12} tickLine={false} />
                     <YAxis stroke="#71717a" fontSize={12} tickLine={false} axisLine={false} />
@@ -91,11 +102,11 @@ export default function DashboardOverviewPage() {
               <CardDescription>AI-analyzed conversation tone</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="h-[200px]">
-                <ResponsiveContainer width="100%" height="100%">
+              <div className="h-[200px] min-h-[200px] w-full min-w-0">
+                <ResponsiveContainer width="100%" height="100%" minHeight={200}>
                   <PieChart>
                     <Pie
-                      data={sentimentData}
+                      data={sentiment}
                       cx="50%"
                       cy="50%"
                       innerRadius={50}
@@ -103,8 +114,8 @@ export default function DashboardOverviewPage() {
                       paddingAngle={4}
                       dataKey="value"
                     >
-                      {sentimentData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.fill} />
+                      {sentiment.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.fill ?? "#71717a"} />
                       ))}
                     </Pie>
                     <Tooltip
@@ -118,7 +129,7 @@ export default function DashboardOverviewPage() {
                 </ResponsiveContainer>
               </div>
               <div className="mt-2 flex justify-center gap-4 text-xs text-zinc-500">
-                {sentimentData.map((s) => (
+                {sentiment.map((s) => (
                   <span key={s.name} className="flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full" style={{ background: s.fill }} />
                     {s.name} {s.value}%
@@ -136,8 +147,8 @@ export default function DashboardOverviewPage() {
               <CardDescription>% of conversations fully handled by AI</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="h-[180px]">
-                <ResponsiveContainer width="100%" height="100%">
+              <div className="h-[180px] min-h-[180px] w-full min-w-0">
+                <ResponsiveContainer width="100%" height="100%" minHeight={180}>
                   <AreaChart
                     data={[
                       { w: "W1", rate: 52 },

@@ -4,9 +4,10 @@ import Link from "next/link";
 import { Header } from "@/components/dashboard/header";
 import { LeadScore } from "@/components/dashboard/lead-score";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { customers } from "@/lib/mock-data";
+import { useCustomers } from "@/hooks/use-dashboard-data";
+import { customers as mockCustomers } from "@/lib/mock-data";
 
 function initials(name: string) {
   return name
@@ -17,11 +18,15 @@ function initials(name: string) {
 }
 
 export default function CustomersPage() {
+  const { data: customers, loading, source } = useCustomers(mockCustomers);
+
   return (
     <>
       <Header
         title="Customers"
         description="CRM-style profiles with chat history, tags, notes, and AI summaries"
+        dataSource={source}
+        loading={loading}
       />
       <div className="flex-1 overflow-y-auto p-6">
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

@@ -4,19 +4,34 @@ import { Bell, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { DataSourceBadge } from "@/components/dashboard/data-source-badge";
+import { useRole } from "@/contexts/role-context";
+import { roleConfig } from "@/lib/roles";
+import type { DataSource } from "@/lib/api";
 
 interface HeaderProps {
   title: string;
   description?: string;
+  dataSource?: DataSource;
+  loading?: boolean;
 }
 
-export function Header({ title, description }: HeaderProps) {
+export function Header({ title, description, dataSource, loading }: HeaderProps) {
+  const { role } = useRole();
+  const { initials } = roleConfig[role];
+
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b border-zinc-800/80 bg-zinc-950/80 px-6 backdrop-blur">
-      <div>
-        <h1 className="text-base font-semibold text-zinc-100">{title}</h1>
-        {description ? (
-          <p className="text-xs text-zinc-500">{description}</p>
+      <div className="flex min-w-0 items-center gap-3">
+        <div>
+          <h1 className="text-base font-semibold text-zinc-100">{title}</h1>
+          {description ? (
+            <p className="text-xs text-zinc-500">{description}</p>
+          ) : null}
+        </div>
+        {dataSource && !loading ? <DataSourceBadge source={dataSource} /> : null}
+        {loading ? (
+          <span className="text-[10px] text-zinc-600">Syncing…</span>
         ) : null}
       </div>
       <div className="flex items-center gap-3">
@@ -29,7 +44,7 @@ export function Header({ title, description }: HeaderProps) {
           <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-violet-500" />
         </Button>
         <Avatar>
-          <AvatarFallback>AK</AvatarFallback>
+          <AvatarFallback>{initials}</AvatarFallback>
         </Avatar>
       </div>
     </header>

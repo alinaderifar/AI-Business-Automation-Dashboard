@@ -6,11 +6,16 @@ import type {
   Workflow,
 } from "./types";
 
-export const stats = [
-  { label: "Active conversations", value: "47", change: "+12%", trend: "up" as const },
-  { label: "AI handled today", value: "68%", change: "+5%", trend: "up" as const },
-  { label: "Avg response time", value: "2.4m", change: "-18%", trend: "up" as const },
-  { label: "Qualified leads", value: "23", change: "+8", trend: "up" as const },
+export const stats: {
+  label: string;
+  value: string;
+  change: string;
+  trend: "up" | "down";
+}[] = [
+  { label: "Active conversations", value: "47", change: "+12%", trend: "up" },
+  { label: "AI handled today", value: "68%", change: "+5%", trend: "up" },
+  { label: "Avg response time", value: "2.4m", change: "-18%", trend: "up" },
+  { label: "Qualified leads", value: "23", change: "+8", trend: "up" },
 ];
 
 export const leadVolume = [

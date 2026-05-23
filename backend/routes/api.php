@@ -23,4 +23,5 @@ Route::prefix('v1')->group(function () {
     Route::get('/conversations', [\App\Http\Controllers\Api\DashboardController::class, 'conversations']);
     Route::get('/workflows', [\App\Http\Controllers\Api\DashboardController::class, 'workflows']);
     Route::get('/integrations', [\App\Http\Controllers\Api\DashboardController::class, 'integrations']);
+    Route::get('/customers', [\App\Http\Controllers\Api\DashboardController::class, 'customers']);
 });

@@ -124,6 +124,53 @@ class DashboardController extends Controller
         ]);
     }
 
+    public function customers(): JsonResponse
+    {
+        return response()->json([
+            'customers' => [
+                [
+                    'id' => '1',
+                    'name' => 'Sarah Mitchell',
+                    'company' => 'Bright Smile Dental',
+                    'email' => 'sarah@brightsmile.demo',
+                    'phone' => '+1 555-0142',
+                    'lead_score' => 87,
+                    'tags' => ['Sales', 'Pricing', 'High intent'],
+                    'notes' => 'Interested in couples whitening package. Follow up Thursday.',
+                    'ai_summary' => 'Dental clinic owner, repeat inquiry pattern, strong conversion likelihood.',
+                    'total_conversations' => 4,
+                    'last_contact' => '2m ago',
+                ],
+                [
+                    'id' => '2',
+                    'name' => 'Emma Rodriguez',
+                    'company' => 'LaunchPad Agency',
+                    'email' => 'emma@launchpad.demo',
+                    'phone' => '+1 555-0198',
+                    'lead_score' => 92,
+                    'tags' => ['Agency', 'Automation', 'High value'],
+                    'notes' => 'Discovery call booked for Friday 2pm.',
+                    'ai_summary' => 'Decision-maker at mid-size agency. Budget signals in conversation.',
+                    'total_conversations' => 7,
+                    'last_contact' => '1h ago',
+                ],
+                [
+                    'id' => '3',
+                    'name' => 'James Chen',
+                    'company' => null,
+                    'email' => 'j.chen@email.demo',
+                    'phone' => null,
+                    'lead_score' => 45,
+                    'tags' => ['Support', 'Billing', 'At risk'],
+                    'notes' => 'Escalated to billing team. Monitor churn risk.',
+                    'ai_summary' => 'Recurring payment failures. Sentiment trending negative.',
+                    'total_conversations' => 12,
+                    'last_contact' => '8m ago',
+                ],
+            ],
+        ]);
+    }
+
     public function integrations(): JsonResponse
     {
         return response()->json([

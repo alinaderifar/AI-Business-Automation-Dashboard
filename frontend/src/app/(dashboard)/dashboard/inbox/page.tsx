@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Bot,
   Check,
@@ -17,7 +17,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { conversations } from "@/lib/mock-data";
+import { useConversations } from "@/hooks/use-dashboard-data";
+import { conversations as mockConversations } from "@/lib/mock-data";
 import type { Conversation } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -48,14 +49,27 @@ function initials(name: string) {
 }
 
 export default function InboxPage() {
-  const [selectedId, setSelectedId] = useState(conversations[0]?.id ?? "");
-  const selected = conversations.find((c) => c.id === selectedId) ?? conversations[0];
+  const { data: conversations, loading, source } = useConversations(mockConversations);
+  const [selectedId, setSelectedId] = useState(mockConversations[0]?.id ?? "");
+
+  useEffect(() => {
+    if (!conversations.length) return;
+    const stillExists = conversations.some((c) => c.id === selectedId);
+    if (!stillExists) {
+      setSelectedId(conversations[0].id);
+    }
+  }, [conversations, selectedId]);
+
+  const selected =
+    conversations.find((c) => c.id === selectedId) ?? conversations[0];
 
   return (
     <>
       <Header
         title="AI Chat Inbox"
         description="Unified inbox — AI drafts, classifies, and prioritizes every conversation"
+        dataSource={source}
+        loading={loading}
       />
       <div className="flex min-h-0 flex-1">
         <div className="flex w-80 shrink-0 flex-col border-r border-zinc-800/80">

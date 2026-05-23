@@ -34,6 +34,16 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000)
 
+Copy `frontend/.env.example` to `frontend/.env.local` if you need a custom API URL. When Laravel is running, the dashboard shows a **Laravel API** badge; otherwise it uses built-in mock data.
+
+### Demo roles
+
+Use the role switcher in the sidebar:
+
+- **Admin** — all sections
+- **Support Agent** — inbox, customers, knowledge base
+- **Sales Agent** — inbox, leads, customers
+
 ## Features
 
 - **AI Chat Inbox** — Website, Telegram, WhatsApp, email (simulated channels)

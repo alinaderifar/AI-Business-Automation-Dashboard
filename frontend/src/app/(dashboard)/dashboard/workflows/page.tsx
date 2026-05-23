@@ -5,15 +5,20 @@ import { Header } from "@/components/dashboard/header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { workflows } from "@/lib/mock-data";
+import { useWorkflows } from "@/hooks/use-dashboard-data";
+import { workflows as mockWorkflows } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
 export default function WorkflowsPage() {
+  const { data: workflows, loading, source } = useWorkflows(mockWorkflows);
+
   return (
     <>
       <Header
         title="Workflow Automation"
         description="If-this-then-that rules that run your customer operations on autopilot"
+        dataSource={source}
+        loading={loading}
       />
       <div className="flex-1 overflow-y-auto p-6">
         <div className="mb-6 flex items-center justify-between">

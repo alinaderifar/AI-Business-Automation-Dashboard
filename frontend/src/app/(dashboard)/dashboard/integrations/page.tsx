@@ -5,7 +5,9 @@ import { Header } from "@/components/dashboard/header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { integrations } from "@/lib/mock-data";
+import { useIntegrations } from "@/hooks/use-dashboard-data";
+import { integrations as mockIntegrations } from "@/lib/mock-data";
+import { getApiBaseUrl } from "@/lib/api";
 
 const logos: Record<string, string> = {
   openai: "OpenAI",
@@ -16,11 +18,15 @@ const logos: Record<string, string> = {
 };
 
 export default function IntegrationsPage() {
+  const { data: integrations, loading, source } = useIntegrations(mockIntegrations);
+
   return (
     <>
       <Header
         title="Integrations"
         description="API layer — Stripe, Telegram, OpenAI, and messaging channels"
+        dataSource={source}
+        loading={loading}
       />
       <div className="flex-1 overflow-y-auto p-6">
         <div className="grid gap-4 md:grid-cols-2">
@@ -69,10 +75,11 @@ export default function IntegrationsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="font-mono text-xs text-zinc-500 space-y-1">
-            <p>GET /api/v1/overview</p>
-            <p>GET /api/v1/conversations</p>
-            <p>GET /api/v1/workflows</p>
-            <p>GET /api/v1/integrations</p>
+            <p className="text-zinc-600">Base: {getApiBaseUrl()}</p>
+            <p>GET /overview</p>
+            <p>GET /conversations</p>
+            <p>GET /workflows</p>
+            <p>GET /integrations</p>
           </CardContent>
         </Card>
       </div>
