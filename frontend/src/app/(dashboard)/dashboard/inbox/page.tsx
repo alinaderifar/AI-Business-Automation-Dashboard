@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  AlertCircle,
   Bot,
   Check,
+  Loader2,
   MessageSquare,
+  RefreshCw,
   Sparkles,
   Tag,
   UserRound,
@@ -18,8 +21,12 @@ import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useConversations } from "@/hooks/use-dashboard-data";
+import {
+  generateConversationDraft,
+  type DraftSource,
+} from "@/lib/api";
 import { conversations as mockConversations } from "@/lib/mock-data";
-import type { Conversation } from "@/lib/types";
+import type { Conversation, Message } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 function categoryVariant(
@@ -48,9 +55,19 @@ function initials(name: string) {
     .toUpperCase();
 }
 
+function formatTime() {
+  return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
 export default function InboxPage() {
   const { data: conversations, loading, source } = useConversations(mockConversations);
   const [selectedId, setSelectedId] = useState(mockConversations[0]?.id ?? "");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [draftMeta, setDraftMeta] = useState<
+    Record<string, { source: DraftSource; model: string | null }>
+  >({});
+  const [generating, setGenerating] = useState(false);
+  const [draftError, setDraftError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!conversations.length) return;
@@ -62,6 +79,56 @@ export default function InboxPage() {
 
   const selected =
     conversations.find((c) => c.id === selectedId) ?? conversations[0];
+
+  const displayMessages = useMemo((): Message[] => {
+    if (!selected) return [];
+
+    const override = drafts[selected.id];
+    const hasDraft = selected.messages.some((m) => m.role === "ai_draft");
+
+    if (!override) {
+      return selected.messages;
+    }
+
+    if (hasDraft) {
+      return selected.messages.map((m) =>
+        m.role === "ai_draft" ? { ...m, content: override, time: formatTime() } : m
+      );
+    }
+
+    return [
+      ...selected.messages,
+      {
+        id: `draft-${selected.id}`,
+        role: "ai_draft" as const,
+        content: override,
+        time: formatTime(),
+      },
+    ];
+  }, [selected, drafts]);
+
+  const generateDraft = useCallback(async () => {
+    if (!selected) return;
+
+    setGenerating(true);
+    setDraftError(null);
+
+    try {
+      const result = await generateConversationDraft(selected.id);
+      setDrafts((prev) => ({ ...prev, [selected.id]: result.draft }));
+      setDraftMeta((prev) => ({
+        ...prev,
+        [selected.id]: { source: result.source, model: result.model },
+      }));
+    } catch (err) {
+      setDraftError(err instanceof Error ? err.message : "Could not generate draft");
+    } finally {
+      setGenerating(false);
+    }
+  }, [selected]);
+
+  const currentDraftMeta = selected ? draftMeta[selected.id] : undefined;
+  const hasDraftBubble = displayMessages.some((m) => m.role === "ai_draft");
 
   return (
     <>
@@ -79,12 +146,15 @@ export default function InboxPage() {
             </p>
           </div>
           <ScrollArea className="flex-1">
-            <div className="p-2 space-y-1">
+            <div className="space-y-1 p-2">
               {conversations.map((conv) => (
                 <button
                   key={conv.id}
                   type="button"
-                  onClick={() => setSelectedId(conv.id)}
+                  onClick={() => {
+                    setSelectedId(conv.id);
+                    setDraftError(null);
+                  }}
                   className={cn(
                     "w-full rounded-lg px-3 py-2.5 text-left transition-colors",
                     selectedId === conv.id
@@ -159,7 +229,7 @@ export default function InboxPage() {
 
             <ScrollArea className="flex-1 px-5 py-4">
               <div className="mx-auto max-w-2xl space-y-4">
-                {selected.messages.map((msg) => (
+                {displayMessages.map((msg) => (
                   <div
                     key={msg.id}
                     className={cn(
@@ -178,9 +248,25 @@ export default function InboxPage() {
                       )}
                     >
                       {msg.role === "ai_draft" ? (
-                        <div className="mb-1 flex items-center gap-1 text-[10px] font-medium text-violet-400">
-                          <Sparkles className="h-3 w-3" />
-                          AI suggested reply
+                        <div className="mb-1 flex flex-wrap items-center gap-2 text-[10px] font-medium text-violet-400">
+                          <span className="flex items-center gap-1">
+                            <Sparkles className="h-3 w-3" />
+                            AI suggested reply
+                          </span>
+                          {currentDraftMeta ? (
+                            <span
+                              className={cn(
+                                "rounded px-1 py-0.5",
+                                currentDraftMeta.source === "openai"
+                                  ? "bg-emerald-500/10 text-emerald-400"
+                                  : "bg-zinc-800 text-zinc-500"
+                              )}
+                            >
+                              {currentDraftMeta.source === "openai"
+                                ? `GPT · ${currentDraftMeta.model ?? "OpenAI"}`
+                                : "Simulated (add OPENAI_API_KEY)"}
+                            </span>
+                          ) : null}
                         </div>
                       ) : null}
                       {msg.content}
@@ -188,6 +274,12 @@ export default function InboxPage() {
                     </div>
                   </div>
                 ))}
+
+                {!hasDraftBubble && !generating && !drafts[selected.id] ? (
+                  <p className="text-center text-xs text-zinc-600">
+                    No AI draft yet — click Generate draft below.
+                  </p>
+                ) : null}
               </div>
             </ScrollArea>
 
@@ -207,14 +299,37 @@ export default function InboxPage() {
                       Auto-classified
                     </Badge>
                   </div>
+                  {draftError ? (
+                    <p className="mt-3 flex items-center gap-1.5 text-xs text-red-400">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                      {draftError}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="flex shrink-0 flex-col gap-2">
-                  <Button size="sm">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={generateDraft}
+                    disabled={generating}
+                  >
+                    {generating ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        Generating…
+                      </>
+                    ) : (
+                      <>
+                        <RefreshCw className="h-3.5 w-3.5" />
+                        {hasDraftBubble || drafts[selected.id]
+                          ? "Regenerate draft"
+                          : "Generate draft"}
+                      </>
+                    )}
+                  </Button>
+                  <Button size="sm" disabled={!hasDraftBubble && !drafts[selected.id]}>
                     <Check className="h-3.5 w-3.5" />
                     Send AI reply
-                  </Button>
-                  <Button variant="outline" size="sm">
-                    Edit draft
                   </Button>
                 </div>
               </div>

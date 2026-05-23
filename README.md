@@ -52,6 +52,17 @@ cd backend && php artisan migrate && php artisan db:seed
 
 API routes require `Authorization: Bearer {token}` except `POST /api/v1/auth/login`.
 
+### OpenAI draft replies
+
+Set in `backend/.env`:
+
+```
+OPENAI_API_KEY=sk-...
+OPENAI_MODEL=gpt-4o-mini
+```
+
+Without a key, the inbox uses **simulated** drafts (still works for demos). Generate/regenerate from **AI Inbox** → `POST /api/v1/conversations/{id}/draft`.
+
 ## Features
 
 - **AI Chat Inbox** — Website, Telegram, WhatsApp, email (simulated channels)

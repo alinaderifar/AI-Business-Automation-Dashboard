@@ -115,3 +115,30 @@ export async function getCustomers() {
 export function getApiBaseUrl() {
   return API_BASE;
 }
+
+export type DraftSource = "openai" | "simulated";
+
+export interface DraftReplyResponse {
+  conversation_id: string;
+  draft: string;
+  source: DraftSource;
+  model: string | null;
+  generated_at: string;
+}
+
+export async function generateConversationDraft(
+  conversationId: string
+): Promise<DraftReplyResponse> {
+  const res = await fetch(`${API_BASE}/conversations/${conversationId}/draft`, {
+    method: "POST",
+    headers: authHeaders(),
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data?.message ?? `Failed to generate draft (${res.status})`);
+  }
+
+  return data as DraftReplyResponse;
+}
