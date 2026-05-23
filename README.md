@@ -2,14 +2,29 @@
 
 A commercially polished **AI employee for businesses** — unified inbox, lead qualification, workflow automation, and analytics. Built to demonstrate real workflow automation for clinics, agencies, startups, and online businesses.
 
+## Screenshots
+
+Captured from a local run with seeded demo data (`admin@opsai.demo` / `password`).
+
+| | |
+|---|---|
+| **Login** | **Dashboard overview** |
+| ![Login](docs/screenshots/login.png) | ![Dashboard overview](docs/screenshots/dashboard-overview.png) |
+| **AI Inbox** | **Lead qualification** |
+| ![AI Inbox](docs/screenshots/ai-inbox.png) | ![Leads](docs/screenshots/leads.png) |
+| **Workflow automation** | **Customer profiles** |
+| ![Workflows](docs/screenshots/workflows.png) | ![Customers](docs/screenshots/customers.png) |
+| **Knowledge base** | **Integrations** |
+| ![Knowledge base](docs/screenshots/knowledge.png) | ![Integrations](docs/screenshots/integrations.png) |
+
 ## Stack
 
 | Layer | Technology |
 |-------|------------|
 | Backend | Laravel 10, Sanctum, PostgreSQL-ready |
 | Frontend | Next.js 16, Tailwind CSS 4, shadcn-style UI |
-| Realtime | Pusher / Laravel WebSockets (planned) |
-| AI | OpenAI API (integrate via backend) |
+| Realtime | Pusher + Laravel Echo |
+| AI | OpenAI API (simulated fallback when no key) |
 
 ## Quick start
 

@@ -21,6 +21,7 @@ backend/storage/*.key
 *.swp
 .DS_Store
 Thumbs.db
+.playwright-mcp/
 
 # Logs & cache
 *.log
