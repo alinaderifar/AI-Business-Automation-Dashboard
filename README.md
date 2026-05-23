@@ -18,8 +18,29 @@ A commercially polished **AI employee for businesses** — unified inbox, lead q
 ```bash
 cd backend
 cp .env.example .env   # if needed
+php artisan migrate
+php artisan db:seed
 php artisan serve
 ```
+
+#### PostgreSQL (optional)
+
+```bash
+docker compose up -d postgres
+```
+
+In `backend/.env`:
+
+```
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=opsai
+DB_USERNAME=opsai
+DB_PASSWORD=opsai
+```
+
+Then `php artisan migrate:fresh --seed`.
 
 API base: `http://localhost:8000/api`
 

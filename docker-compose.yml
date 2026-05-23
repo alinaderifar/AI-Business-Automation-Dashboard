@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: opsai
+      POSTGRES_USER: opsai
+      POSTGRES_PASSWORD: opsai
+    volumes:
+      - opsai_pg_data:/var/lib/postgresql/data
+
+volumes:
+  opsai_pg_data:
