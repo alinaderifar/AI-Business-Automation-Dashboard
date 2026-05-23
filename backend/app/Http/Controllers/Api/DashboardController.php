@@ -171,6 +171,30 @@ class DashboardController extends Controller
         ]);
     }
 
+    public function leads(): JsonResponse
+    {
+        $content = json_decode($this->conversations()->getContent(), true);
+
+        return response()->json([
+            'leads' => collect($content['conversations'] ?? [])
+                ->filter(fn ($c) => ($c['category'] ?? '') !== 'spam')
+                ->sortByDesc('lead_score')
+                ->values()
+                ->all(),
+        ]);
+    }
+
+    public function knowledge(): JsonResponse
+    {
+        return response()->json([
+            'documents' => [
+                ['id' => '1', 'name' => 'Pricing Guide 2025.pdf', 'type' => 'PDF', 'size' => '2.4 MB', 'status' => 'indexed', 'uploaded_at' => 'May 18, 2025'],
+                ['id' => '2', 'name' => 'FAQ - Customer Support.docx', 'type' => 'DOCX', 'size' => '890 KB', 'status' => 'indexed', 'uploaded_at' => 'May 12, 2025'],
+                ['id' => '3', 'name' => 'Automation Case Study.pdf', 'type' => 'PDF', 'size' => '1.1 MB', 'status' => 'processing', 'uploaded_at' => 'May 22, 2025'],
+            ],
+        ]);
+    }
+
     public function integrations(): JsonResponse
     {
         return response()->json([

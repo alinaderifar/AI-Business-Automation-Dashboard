@@ -36,13 +36,21 @@ Open [http://localhost:3000](http://localhost:3000)
 
 Copy `frontend/.env.example` to `frontend/.env.local` if you need a custom API URL. When Laravel is running, the dashboard shows a **Laravel API** badge; otherwise it uses built-in mock data.
 
-### Demo roles
+### Authentication (Sanctum)
 
-Use the role switcher in the sidebar:
+Demo logins (password for all: `password`):
 
-- **Admin** — all sections
-- **Support Agent** — inbox, customers, knowledge base
-- **Sales Agent** — inbox, leads, customers
+| Email | Role |
+|-------|------|
+| `admin@opsai.demo` | Admin — full access |
+| `support@opsai.demo` | Support — inbox, customers, knowledge |
+| `sales@opsai.demo` | Sales — inbox, leads, customers |
+
+```bash
+cd backend && php artisan migrate && php artisan db:seed
+```
+
+API routes require `Authorization: Bearer {token}` except `POST /api/v1/auth/login`.
 
 ## Features
 

@@ -7,15 +7,16 @@ import {
   Bot,
   Inbox,
   LayoutDashboard,
+  LogOut,
   Plug,
   Target,
   Users,
   Workflow,
 } from "lucide-react";
-import { useRole } from "@/contexts/role-context";
-import { RoleSwitcher } from "@/components/dashboard/role-switcher";
-import { filterNavByRole } from "@/lib/roles";
+import { useAuth } from "@/contexts/auth-context";
+import { filterNavByRole, roleConfig } from "@/lib/roles";
 import { conversations, navItems } from "@/lib/mock-data";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const icons: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -30,9 +31,10 @@ const icons: Record<string, React.ComponentType<{ className?: string }>> = {
 
 export function Sidebar() {
   const pathname = usePathname();
-  const { role } = useRole();
+  const { user, role, logout } = useAuth();
   const items = filterNavByRole(navItems, role);
   const unreadCount = conversations.filter((c) => c.unread).length;
+  const roleMeta = roleConfig[role];
 
   return (
     <aside className="flex h-full w-60 flex-col border-r border-zinc-800/80 bg-zinc-950">
@@ -78,8 +80,21 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="border-t border-zinc-800/80 p-3">
-        <RoleSwitcher />
+      <div className="space-y-2 border-t border-zinc-800/80 p-3">
+        <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 px-3 py-2.5">
+          <p className="truncate text-xs font-medium text-zinc-300">{user?.name}</p>
+          <p className="text-[10px] text-violet-400">{roleMeta.label}</p>
+          <p className="mt-0.5 text-[10px] text-zinc-600">{roleMeta.description}</p>
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-full justify-start text-zinc-500"
+          onClick={() => logout()}
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Sign out
+        </Button>
       </div>
     </aside>
   );

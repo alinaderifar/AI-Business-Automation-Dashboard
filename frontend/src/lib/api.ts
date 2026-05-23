@@ -1,3 +1,4 @@
+import { authHeaders } from "@/lib/auth";
 import type { Conversation, CustomerProfile, Integration, Workflow } from "./types";
 import {
   conversations as mockConversations,
@@ -23,8 +24,11 @@ export interface OverviewData {
 async function fetchJson<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     cache: "no-store",
-    headers: { Accept: "application/json" },
+    headers: authHeaders(),
   });
+  if (res.status === 401 || res.status === 403) {
+    throw new Error(`API ${res.status}`);
+  }
   if (!res.ok) {
     throw new Error(`API ${res.status}`);
   }

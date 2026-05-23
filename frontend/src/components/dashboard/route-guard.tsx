@@ -2,11 +2,11 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useRole } from "@/contexts/role-context";
+import { useAuth } from "@/contexts/auth-context";
 import { canAccessRoute } from "@/lib/roles";
 
 export function RouteGuard({ children }: { children: React.ReactNode }) {
-  const { role } = useRole();
+  const { role } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
 

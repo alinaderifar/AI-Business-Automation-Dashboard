@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { DataSourceBadge } from "@/components/dashboard/data-source-badge";
-import { useRole } from "@/contexts/role-context";
+import { useAuth } from "@/contexts/auth-context";
 import { roleConfig } from "@/lib/roles";
 import type { DataSource } from "@/lib/api";
 
@@ -17,8 +17,14 @@ interface HeaderProps {
 }
 
 export function Header({ title, description, dataSource, loading }: HeaderProps) {
-  const { role } = useRole();
-  const { initials } = roleConfig[role];
+  const { user, role } = useAuth();
+  const initials =
+    user?.name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase() ?? roleConfig[role].initials;
 
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b border-zinc-800/80 bg-zinc-950/80 px-6 backdrop-blur">
