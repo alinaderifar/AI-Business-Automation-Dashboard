@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { DataSource, OverviewData } from "@/lib/api";
 import {
   getConversations,
@@ -15,17 +15,24 @@ type AsyncState<T> = {
   data: T;
   loading: boolean;
   source: DataSource;
+  refetch: () => void;
 };
 
 function useFetch<T>(fetcher: () => Promise<{ data: T; source: DataSource }>, initial: T) {
-  const [state, setState] = useState<AsyncState<T>>({
+  const [tick, setTick] = useState(0);
+  const [state, setState] = useState<Omit<AsyncState<T>, "refetch">>({
     data: initial,
     loading: true,
     source: "mock",
   });
 
+  const refetch = useCallback(() => {
+    setTick((n) => n + 1);
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
+    setState((prev) => ({ ...prev, loading: true }));
 
     fetcher().then((result) => {
       if (!cancelled) {
@@ -36,11 +43,10 @@ function useFetch<T>(fetcher: () => Promise<{ data: T; source: DataSource }>, in
     return () => {
       cancelled = true;
     };
-    // Each hook passes a stable module-level fetcher
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [tick]);
 
-  return state;
+  return { ...state, refetch };
 }
 
 export function useOverview(initial: OverviewData) {

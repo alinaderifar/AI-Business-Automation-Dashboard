@@ -126,6 +126,28 @@ export interface DraftReplyResponse {
   generated_at: string;
 }
 
+export async function simulateIncomingMessage(
+  conversationId?: string,
+  content?: string
+): Promise<{ conversation: Conversation }> {
+  const res = await fetch(`${API_BASE}/inbox/simulate-incoming`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({
+      conversation_id: conversationId,
+      content,
+    }),
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data?.message ?? "Simulation failed");
+  }
+
+  return data as { conversation: Conversation };
+}
+
 export async function generateConversationDraft(
   conversationId: string
 ): Promise<DraftReplyResponse> {

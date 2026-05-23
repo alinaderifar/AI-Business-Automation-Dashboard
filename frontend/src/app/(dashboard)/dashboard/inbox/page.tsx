@@ -7,12 +7,14 @@ import {
   Check,
   Loader2,
   MessageSquare,
+  Radio,
   RefreshCw,
   Sparkles,
   Tag,
   UserRound,
 } from "lucide-react";
 import { Header } from "@/components/dashboard/header";
+import { LiveIndicator } from "@/components/dashboard/live-indicator";
 import { ChannelBadge } from "@/components/dashboard/channel-badge";
 import { LeadScore } from "@/components/dashboard/lead-score";
 import { Badge } from "@/components/ui/badge";
@@ -21,10 +23,13 @@ import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useConversations } from "@/hooks/use-dashboard-data";
+import { useInboxRealtime } from "@/hooks/use-inbox-realtime";
 import {
   generateConversationDraft,
+  simulateIncomingMessage,
   type DraftSource,
 } from "@/lib/api";
+import type { InboxRealtimePayload } from "@/lib/echo";
 import { conversations as mockConversations } from "@/lib/mock-data";
 import type { Conversation, Message } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -60,14 +65,31 @@ function formatTime() {
 }
 
 export default function InboxPage() {
-  const { data: conversations, loading, source } = useConversations(mockConversations);
+  const { data: conversations, loading, source, refetch } =
+    useConversations(mockConversations);
   const [selectedId, setSelectedId] = useState(mockConversations[0]?.id ?? "");
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [draftMeta, setDraftMeta] = useState<
     Record<string, { source: DraftSource; model: string | null }>
   >({});
   const [generating, setGenerating] = useState(false);
+  const [simulating, setSimulating] = useState(false);
   const [draftError, setDraftError] = useState<string | null>(null);
+  const [liveNotice, setLiveNotice] = useState<string | null>(null);
+
+  const applyConversationUpdate = useCallback((payload: InboxRealtimePayload) => {
+    const draft = payload.conversation.messages.find((m) => m.role === "ai_draft");
+    if (draft) {
+      setDrafts((prev) => ({ ...prev, [payload.conversation.id]: draft.content }));
+    }
+    refetch();
+    if (payload.message) {
+      setLiveNotice(payload.message);
+      window.setTimeout(() => setLiveNotice(null), 4000);
+    }
+  }, [refetch]);
+
+  const { status: liveStatus } = useInboxRealtime(applyConversationUpdate);
 
   useEffect(() => {
     if (!conversations.length) return;
@@ -107,6 +129,19 @@ export default function InboxPage() {
     ];
   }, [selected, drafts]);
 
+  const simulateIncoming = useCallback(async () => {
+    setSimulating(true);
+    setDraftError(null);
+    try {
+      await simulateIncomingMessage(selected?.id);
+      refetch();
+    } catch (err) {
+      setDraftError(err instanceof Error ? err.message : "Simulation failed");
+    } finally {
+      setSimulating(false);
+    }
+  }, [selected?.id, refetch]);
+
   const generateDraft = useCallback(async () => {
     if (!selected) return;
 
@@ -138,6 +173,28 @@ export default function InboxPage() {
         dataSource={source}
         loading={loading}
       />
+      <div className="flex items-center justify-between border-b border-zinc-800/80 bg-zinc-950/50 px-4 py-2">
+        <div className="flex items-center gap-2">
+          <LiveIndicator status={liveStatus} />
+          {liveNotice ? (
+            <span className="text-[10px] text-violet-400">{liveNotice}</span>
+          ) : null}
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          className="text-xs"
+          onClick={simulateIncoming}
+          disabled={simulating}
+        >
+          {simulating ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Radio className="h-3.5 w-3.5" />
+          )}
+          Simulate incoming
+        </Button>
+      </div>
       <div className="flex min-h-0 flex-1">
         <div className="flex w-80 shrink-0 flex-col border-r border-zinc-800/80">
           <div className="border-b border-zinc-800/80 px-3 py-2">

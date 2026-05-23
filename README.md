@@ -84,6 +84,26 @@ OPENAI_MODEL=gpt-4o-mini
 
 Without a key, the inbox uses **simulated** drafts (still works for demos). Generate/regenerate from **AI Inbox** → `POST /api/v1/conversations/{id}/draft`.
 
+### Live inbox (Pusher)
+
+1. Create a free app at [pusher.com](https://pusher.com)
+2. Add keys to `backend/.env` and `frontend/.env.local`:
+
+```
+BROADCAST_DRIVER=pusher
+PUSHER_APP_ID=...
+PUSHER_APP_KEY=...
+PUSHER_APP_SECRET=...
+PUSHER_APP_CLUSTER=mt1
+
+NEXT_PUBLIC_PUSHER_APP_KEY=...   # same as PUSHER_APP_KEY
+NEXT_PUBLIC_PUSHER_CLUSTER=mt1
+```
+
+3. In **AI Inbox**, use **Simulate incoming** to push a live update to all connected dashboards.
+
+Events broadcast on private channel `opsai.inbox` when drafts are generated or messages arrive.
+
 ## Features
 
 - **AI Chat Inbox** — Website, Telegram, WhatsApp, email (simulated channels)

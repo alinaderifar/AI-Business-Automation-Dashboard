@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Services\OpenAiService;
+use App\Support\InboxBroadcaster;
 use Illuminate\Http\JsonResponse;
 
 class ConversationController extends Controller
@@ -34,6 +35,9 @@ class ConversationController extends Controller
         ]);
 
         $conversation->update(['last_activity_at' => now()]);
+        $conversation->refresh()->load('messages');
+
+        InboxBroadcaster::conversationUpdated($conversation, 'draft_updated', 'AI draft generated');
 
         return response()->json([
             'conversation_id' => $id,

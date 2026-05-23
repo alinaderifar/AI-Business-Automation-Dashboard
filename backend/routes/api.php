@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\InboxSimulationController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -15,6 +16,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/overview', [DashboardController::class, 'overview']);
         Route::get('/conversations', [DashboardController::class, 'conversations']);
         Route::post('/conversations/{id}/draft', [ConversationController::class, 'draft']);
+        Route::post('/inbox/simulate-incoming', [InboxSimulationController::class, 'incomingMessage']);
         Route::get('/customers', [DashboardController::class, 'customers']);
 
         Route::middleware('role:admin,sales')->group(function () {
